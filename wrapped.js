@@ -19,6 +19,7 @@ function pantalles(D){
   if(D.mt.length>1){const m=D.mt[0].n,bs=D.mt.filter(x=>x.n===m),b=D.mt[D.mt.length-1];
     h(p('El teu matcha '+(bs.length>1?'perfecte':'preferit')),t(llistaTxt(bs.map(nm))),p((bs.length>1?'Empat a ':'Amb un ')+fmt(m)+', d\'entre '+D.mt.length+' matchas puntuats.'+(b.n<5?' '+nm(b)+' es queda amb un '+fmt(b.n)+'.':'')));}
   if(D.qui.length)h(p('Has compartit taula sobretot amb'),t(esc(D.qui[0][0])),p(pl(D.qui[0][1],'vegada','vegades')+'.'),D.qui.length>1?barres(D.qui,5):'');
+  if(D.cuina.length){const c=D.cuina.reduce((a,x)=>a+x.n,0);h(p('I a casa'),t(esc(D.cuina[0].r.nom)),p((D.cuina.length>1?'És la recepta que més has fet. ':'')+'T\'has posat a cuinar '+pl(c,'vegada','vegades')+', amb '+pl(D.cuina.length,'recepta diferent','receptes diferents')+'.'),D.cuina.length>1?barres(D.cuina.map(x=>[x.r.nom,x.n]),5):'');}
   if(D.fotos.length>2)h(p('L\'any en fotos'),'<div class="fotos" style="margin-top:14px">'+D.fotos.slice(0,9).map(f=>'<div><img data-f="'+f+'" alt=""></div>').join('')+'</div>');
   if(D.top.length>2)h(p('Els millors de l\'any'),t('El teu top 5'),'<ol>'+D.top.slice(0,5).map(li).join('')+'</ol>',(e=>e.length?'<p class="p" style="font-size:15px;margin-top:12px">També amb un '+fmt(D.top[4].n)+': '+llistaTxt(e.map(nm))+'.</p>':'')(empat(D)));
   P.push('FINAL');return P;
