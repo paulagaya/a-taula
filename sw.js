@@ -1,6 +1,6 @@
 // A taula: funcionament sense connexió. Apuja el número quan canviïs algun fitxer.
-const CACHE = 'a-taula-v2';
-const FILES = ['./', './index.html', './estil.css', './app.js', './receptes.js', './wrapped.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'a-taula-v3';
+const FILES = ['./', './index.html', './estil.css', './app.js', './autolloc.js', './receptes.js', './wrapped.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

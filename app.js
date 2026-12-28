@@ -179,7 +179,7 @@ function campsLloc(){
   const L=Object.values(S.llocs);
   return '<div class="dos">'+camp('ciutat','Ciutat','list="dl-c"')+camp('tipus','Tipus de menjar','list="dl-t"')+'</div>'+dl('dl-c',valors(L.map(l=>l.ciutat)))+dl('dl-t',valors(L.map(l=>l.tipus)))+
     '<span class="lab">Què és</span>'+seg('cat',Object.entries(CATS))+(F.cat==='japo'?'<label class="sw">És un bufet<input type="checkbox" '+(F.buffet?'checked':'')+' onchange="set(\'buffet\',this.checked)"></label>':'')+
-    '<span class="lab">Preu</span>'+seg('preu',[1,2,3,4].map(n=>[n,euros(n)]))+camp('mapa','Enllaç de Google Maps','inputmode="url" placeholder="Opcional"')+'<p class="muted" style="margin:-8px 0 14px">Si el deixes buit, es busca pel nom i la ciutat.</p>';
+    '<span class="lab">Preu</span>'+seg('preu',[1,2,3,4].map(n=>[n,euros(n)]));
 }
 const blocFotos=()=>'<div class="card"><h3>Fotos</h3><div class="fotos">'+F.fotos.map((f,i)=>'<div><img data-f="'+f+'" alt=""><button class="x" aria-label="Treu la foto" onclick="F.fotos.splice('+i+',1);set(\'x\',0,1)">✕</button></div>').join('')+'<label>+ Afegeix<input class="sr" type="file" accept="image/*" multiple onchange="afegeixFotos(this)"></label></div><p class="muted" id="fmsg" style="margin:8px 0 0"></p></div>';
 const vAsp=k=>k==='matcha'?F.matcha:F.asp[k];
@@ -192,7 +192,7 @@ function vForm(){
   const mes=F.data.length===7,noms=Object.values(S.llocs).map(l=>l.nom);
   return '<div class="any" style="margin-top:4px"><button class="btn ghost" style="padding:0 6px" onclick="cancela()">Cancel·la</button><b>'+(F.nou?'Nova visita':'Edita la visita')+'</b><button class="btn pri" style="padding:0 16px" onclick="desaVisita()">Desa</button></div>'+
     '<div id="ferr">'+(F.recup?'<div class="confirm row"><span style="flex:1">He recuperat la visita que tenies a mitges.</span><button class="btn" onclick="descarta()">Descarta-la</button></div>':'')+'</div>'+
-    '<div class="card"><label class="camp"><span>Lloc</span><input type="text" id="f-nom" value="'+esc(F.nom)+'" list="dl-n" autocomplete="off" placeholder="Nom del restaurant" oninput="set(\'nom\',this.value);lligaLloc()" '+(F.lloc&&!F.nou?'readonly':'')+'></label>'+dl('dl-n',noms)+'<div id="f-lloc">'+campsLloc()+'</div>'+
+    '<div class="card">'+campEnllac()+'<label class="camp"><span>Lloc</span><input type="text" id="f-nom" value="'+esc(F.nom)+'" list="dl-n" autocomplete="off" placeholder="Nom del restaurant" oninput="set(\'nom\',this.value);lligaLloc()" '+(F.lloc&&!F.nou?'readonly':'')+'></label>'+dl('dl-n',noms)+'<div id="f-lloc">'+campsLloc()+'</div>'+
     '<div class="dos" style="align-items:end"><label class="camp"><span>'+(mes?'Mes':'Data')+'</span><input type="'+(mes?'month':'date')+'" value="'+F.data+'" onchange="if(this.value)set(\'data\',this.value)"></label><label class="sw" style="margin-bottom:14px;min-height:46px">Per emportar<input type="checkbox" '+(F.emp?'checked':'')+' onchange="set(\'emp\',this.checked,1)"></label></div></div>'+
     '<div class="card"><h3>Notes</h3>'+Object.keys(ASP).filter(k=>!(F.emp&&k==='l'&&F.asp.l==null)).map(k=>filaAsp(k,ASP[k])).join('')+filaAsp('matcha','Matcha <span class="muted">(a part, si en prens)</span>')+
     '<div class="total"><span><b>Nota final</b><br><span class="muted">Menjar '+PES.m+'% · qualitat-preu '+PES.q+'% · ambient '+PES.l+'% · servei '+PES.s+'%</span></span><span id="tot">'+nota(notaForm(),true)+'</span></div></div>'+
@@ -204,7 +204,7 @@ function vForm(){
 }
 function lligaLloc(){ // si el nom ja existeix, n'agafa les dades
   const n=norm(F.nom),l=n&&Object.values(S.llocs).find(x=>norm(x.nom)===n);
-  if(l&&F.lloc!==l.id){F.lloc=l.id;['ciutat','cat','tipus','preu'].forEach(k=>F[k]=l[k]||(k==='preu'?0:k==='cat'?'rest':''));F.buffet=!!l.buffet;F.mapa=l.mapa||'';$('f-lloc').innerHTML=campsLloc();esborrany();}
+  if(l&&F.lloc!==l.id){F.lloc=l.id;['ciutat','cat','tipus','preu'].forEach(k=>F[k]=l[k]||(k==='preu'?0:k==='cat'?'rest':''));F.buffet=!!l.buffet;if(l.mapa&&!F.mapa){F.mapa=l.mapa;estatAU().u=l.mapa;$('f-mapa').value=l.mapa;}$('f-lloc').innerHTML=campsLloc();esborrany();}
   else if(!l)F.lloc=null;
 }
 function repet(i){const p=F.plats[i];p.r=p.r==null?1:p.r===1?0:null;set('x',0,1);}
@@ -236,7 +236,7 @@ function nouPendent(){F={nou:true,pendent:true,nom:'',ciutat:'',cat:'rest',tipus
 function vFLloc(){
   const te=!F.nou&&visDe(F.id).length;
   return '<div class="any" style="margin-top:4px"><button class="btn ghost" style="padding:0 6px" onclick="F=null;enrere()">Cancel·la</button><b>'+(F.nou?'Nou pendent':'Edita el lloc')+'</b><button class="btn pri" style="padding:0 16px" onclick="desaLloc()">Desa</button></div><div id="ferr"></div>'+
-    '<div class="card">'+camp('nom','Lloc')+campsLloc()+'<label class="camp" style="margin:0"><span>'+(F.pendent?'Per què hi vols anar':'Notes del lloc')+'</span><textarea rows="3" oninput="set(\'txt\',this.value)">'+esc(F.txt)+'</textarea></label></div>'+
+    '<div class="card">'+campEnllac()+camp('nom','Lloc')+campsLloc()+'<label class="camp" style="margin:0"><span>'+(F.pendent?'Per què hi vols anar':'Notes del lloc')+'</span><textarea rows="3" oninput="set(\'txt\',this.value)">'+esc(F.txt)+'</textarea></label></div>'+
     (!F.nou&&!te&&!F.pendent?'<div class="card"><h3>Notes sense visita apuntada</h3>'+['nota','matcha'].map(k=>'<label class="camp"><span>'+(k==='nota'?'Nota general':'Nota del matcha')+'</span><input type="text" inputmode="decimal" value="'+(F[k]==null?'':fmt(F[k]))+'" onchange="const n=parseFloat(this.value.replace(\',\',\'.\'));F.'+k+'=isNaN(n)?null:Math.max(0,Math.min(10,n))"></label>').join('')+'</div>':'')+
     (F.nou?'':conf==='l'?'<div class="confirm">Esborrar '+esc(F.nom)+(te?' i '+pl(te,'visita','visites'):'')+'?<div class="row" style="margin-top:10px"><button class="btn danger" onclick="esborraLloc()">Sí, esborra-ho</button><button class="btn" onclick="conf=null;set(\'x\',0,1)">No</button></div></div>':'<div style="text-align:center"><button class="btn ghost" onclick="conf=\'l\';set(\'x\',0,1)">Esborra el lloc</button></div>');
 }
@@ -285,7 +285,7 @@ function vAjustos(){
     '<div class="row"><button class="btn pri" onclick="copia(this,true)">Desa una còpia'+(nf?' amb fotos':'')+'</button>'+(nf?'<button class="btn" onclick="copia(this,false)">Sense fotos</button>':'')+'</div></div>'+
     '<div class="card"><h2>Importa</h2><p class="sub">Substitueix el que hi ha ara pel contingut del fitxer.</p>'+(conf==='i'?'<div class="confirm">Tens '+pl(S.visites.length,'visita','visites')+' i '+pl(Object.keys(S.receptes).length,'recepta','receptes')+' a l\'app. Si importes, es perdran si no són a la còpia.</div>':'')+
     ((S.visites.length||Object.keys(S.receptes).length)&&conf!=='i'?'<button class="btn" onclick="conf=\'i\';render()">Importa una còpia</button>':'<label class="btn">Tria el fitxer<input class="sr" type="file" accept=".json,application/json,text/plain" onchange="importa(this)"></label>')+'<p class="muted" id="impm"></p></div>'+
-    '<div class="card"><h2>Com es calcula la nota</h2><p class="sub" style="margin:0">Menjar '+PES.m+'%, qualitat-preu '+PES.q+'%, local i ambient '+PES.l+'% i servei '+PES.s+'%. Si deixes un aspecte buit, el seu pes es reparteix entre els altres. El matcha té nota a part.</p></div>';
+    '<div class="card"><h2>Com es calcula la nota</h2><p class="sub" style="margin:0">Menjar '+PES.m+'%, qualitat-preu '+PES.q+'%, local i ambient '+PES.l+'% i servei '+PES.s+'%. Si deixes un aspecte buit, el seu pes es reparteix entre els altres. El matcha té nota a part.</p></div>'+cardClau();
 }
 const aText=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=ko;r.readAsDataURL(b);});
 async function copia(btn,ambFotos){

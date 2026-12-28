@@ -7,6 +7,7 @@ App web per apuntar restaurants, japos, cafeteries i matchas: visites, notes per
 | `index.html` | Estructura de la pàgina |
 | `estil.css` | Colors i estils |
 | `app.js` | Dades, formularis i pantalles. Els pesos de la nota són a `PES` |
+| `autolloc.js` | Omple un lloc a partir de l'enllaç de Google Maps |
 | `receptes.js` | Receptes: fitxa, racions, mode cuina i formulari |
 | `wrapped.js` | El wrapped de cada any i la imatge per compartir |
 | `sw.js` | Funcionament sense connexió |

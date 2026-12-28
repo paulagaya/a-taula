@@ -160,3 +160,5 @@ a.link{color:var(--accent);font-weight:600}
 .pas{flex:1 0 auto;display:flex;align-items:center;font-size:27px;line-height:1.35;padding:24px 0;overflow-wrap:anywhere}
 .tm{display:flex;align-items:center;justify-content:space-between;background:var(--accent-soft);border-radius:14px;padding:8px 8px 8px 18px;margin-top:12px}.tm b{font-size:30px;font-variant-numeric:tabular-nums}.tm.fi{background:var(--bad-bg);color:var(--bad)}
 details{margin-top:14px}summary{cursor:pointer;font-weight:600;padding:8px 0;color:var(--ink2)}
+/* enllaç que s'omple sol */
+.enl>div{display:flex;gap:8px}.enl input{flex:1;min-width:0}.enl .btn{flex:none}.enl label span{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin-bottom:6px}.enl p{margin:7px 0 0}.enl p:empty{display:none}.enl p button{border:0;background:none;padding:6px 0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
