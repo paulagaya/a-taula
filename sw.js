@@ -1,11 +1,11 @@
 // A taula: funcionament sense connexió. Apuja el número quan canviïs algun fitxer.
-const CACHE = 'a-taula-v3';
-const FILES = ['./', './index.html', './estil.css', './app.js', './autolloc.js', './receptes.js', './wrapped.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
+const CACHE = 'a-taula-v4';
+const FILES = ['./', './index.html', './estil.css', './config.js', './app.js', './grup.js', './autolloc.js', './receptes.js', './wrapped.js', './manifest.webmanifest', './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('a-taula-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('a-taula-') && k !== CACHE && k !== 'a-taula-fotos').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
